@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="rule_photo_session_portal" model="ir.rule">
+        <field name="name">Photo Session: portal user sees own sessions only</field>
+        <field name="model_id" ref="model_photo_session"/>
+        <field name="domain_force">[('partner_id', '=', user.partner_id.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">0</field>
+        <field name="perm_create">0</field>
+        <field name="perm_unlink">0</field>
+    </record>
+
+    <record id="rule_photo_image_portal" model="ir.rule">
+        <field name="name">Photo Image: portal user sees own session's images only</field>
+        <field name="model_id" ref="model_photo_image"/>
+        <field name="domain_force">[('session_id.partner_id', '=', user.partner_id.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">0</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">0</field>
+    </record>
+
+    <record id="rule_photo_selection_portal" model="ir.rule">
+        <field name="name">Photo Selection: portal user sees own session's selections only</field>
+        <field name="model_id" ref="model_photo_selection"/>
+        <field name="domain_force">[('session_id.partner_id', '=', user.partner_id.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">0</field>
+    </record>
+
+    <record id="rule_photo_session_internal" model="ir.rule">
+        <field name="name">Photo Session: internal users see all</field>
+        <field name="model_id" ref="model_photo_session"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
+
+    <!-- Explicit no-op rule for consistency/documentation, matching the pattern
+         already used for photo.session. Functionally a no-op: internal users
+         are ungated by ir.rule here, the ACL in ir.model.access.csv is the gate. -->
+    <record id="rule_photo_image_internal" model="ir.rule">
+        <field name="name">Photo Image: internal users see all</field>
+        <field name="model_id" ref="model_photo_image"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
+
+    <record id="rule_photo_selection_internal" model="ir.rule">
+        <field name="name">Photo Selection: internal users see all</field>
+        <field name="model_id" ref="model_photo_selection"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
+
+</odoo>

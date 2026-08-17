@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_photo_session_internal,photo.session.internal,model_photo_session,base.group_user,1,1,1,1
+access_photo_image_internal,photo.image.internal,model_photo_image,base.group_user,1,1,1,1
+access_photo_selection_internal,photo.selection.internal,model_photo_selection,base.group_user,1,1,1,1
+access_photo_session_portal,photo.session.portal,model_photo_session,base.group_portal,1,0,0,0
+access_photo_image_portal,photo.image.portal,model_photo_image,base.group_portal,1,0,0,0
+access_photo_selection_portal,photo.selection.portal,model_photo_selection,base.group_portal,1,0,0,0
+access_photo_image_upload_wizard,photo.image.upload.wizard,model_photo_image_upload_wizard,base.group_user,1,1,1,1

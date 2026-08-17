@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_photo_session_list" model="ir.ui.view">
+        <field name="name">photo.session.list</field>
+        <field name="model">photo.session</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'uploaded'"
+                  decoration-warning="state == 'under_review'"
+                  decoration-success="state == 'fulfilled'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="session_date"/>
+                <field name="state" readonly="1"/>
+                <field name="image_ids" widget="many2many_tags" string="Photos" invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_photo_session_form" model="ir.ui.view">
+        <field name="name">photo.session.form</field>
+        <field name="model">photo.session</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <button name="%(action_photo_image_upload_wizard)d" type="action"
+                            string="Bulk Upload Photos" class="btn-primary"
+                            context="{'default_session_id': id}"/>
+                    <button name="action_finalize_selection" type="object"
+                            string="Finalize Selection" class="btn-primary"
+                            invisible="state != 'submitted'"/>
+                    <button name="action_start_review" type="object"
+                            string="Start Client Review" class="btn-primary"
+                            invisible="state != 'uploaded'"/>
+                    <button name="action_mark_fulfilled" type="object"
+                            string="Mark as Fulfilled" class="btn-primary"
+                            invisible="state != 'confirmed'"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sale_order" type="object"
+                                class="oe_stat_button" icon="fa-dollar"
+                                invisible="not sale_order_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Sale Order</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Session Reference"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="session_date"/>
+                            <field name="state" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="print_price"/>
+                            <field name="photobook_price"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Photos">
+                            <field name="image_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="image" widget="image" options="{'size': [60, 60]}"/>
+                                    <field name="marked_for_print"/>
+                                    <field name="marked_for_photobook"/>
+                                    <field name="uploaded_by"/>
+                                    <field name="upload_date"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_photo_session_search" model="ir.ui.view">
+        <field name="name">photo.session.search</field>
+        <field name="model">photo.session</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <filter string="Under Client Review" name="filter_under_review" domain="[('state', '=', 'under_review')]"/>
+                <filter string="Selection Submitted" name="filter_submitted" domain="[('state', '=', 'submitted')]"/>
+                <filter string="Needs Attention" name="filter_needs_attention" domain="[('state', 'not in', ('fulfilled',))]"/>
+                <filter string="Fulfilled" name="filter_fulfilled" domain="[('state', '=', 'fulfilled')]"/>
+                <filter string="Status" name="groupby_state" context="{'group_by': 'state'}"/>
+                <filter string="Client" name="groupby_partner" context="{'group_by': 'partner_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_photo_session_kanban" model="ir.ui.view">
+        <field name="name">photo.session.kanban</field>
+        <field name="model">photo.session</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" quick_create="false">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="session_date"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <strong><field name="name"/></strong>
+                            <div><field name="partner_id"/></div>
+                            <div><field name="session_date"/></div>
+                            <span t-if="record.state.raw_value == 'uploaded'" class="badge text-bg-secondary"><field name="state"/></span>
+                            <span t-if="record.state.raw_value == 'under_review'" class="badge text-bg-warning"><field name="state"/></span>
+                            <span t-if="record.state.raw_value == 'submitted'" class="badge text-bg-info"><field name="state"/></span>
+                            <span t-if="record.state.raw_value == 'confirmed'" class="badge text-bg-primary"><field name="state"/></span>
+                            <span t-if="record.state.raw_value == 'fulfilled'" class="badge text-bg-success"><field name="state"/></span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="action_photo_session" model="ir.actions.act_window">
+        <field name="name">Sessions</field>
+        <field name="res_model">photo.session</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_photo_session_search"/>
+        <field name="context">{'search_default_filter_needs_attention': 1}</field>
+    </record>
+
+    <menuitem id="menu_photo_selection_root"
+              name="Photo Selection"
+              sequence="10"/>
+
+    <menuitem id="menu_photo_session"
+              name="Sessions"
+              parent="menu_photo_selection_root"
+              action="action_photo_session"
+              sequence="10"/>
+
+</odoo>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_photo_image_upload_wizard_form" model="ir.ui.view">
+        <field name="name">photo.image.upload.wizard.form</field>
+        <field name="model">photo.image.upload.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="session_id" invisible="1"/>
+                <field name="attachment_ids" widget="many2many_binary"/>
+                <footer>
+                    <button string="Upload" type="object" name="action_upload" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_photo_image_upload_wizard" model="ir.actions.act_window">
+        <field name="name">Bulk Upload Photos</field>
+        <field name="res_model">photo.image.upload.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

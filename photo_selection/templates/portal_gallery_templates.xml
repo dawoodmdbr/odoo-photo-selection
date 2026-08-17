@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="portal_my_home_menu_photo_sessions" name="Portal layout : photo sessions menu entry" inherit_id="portal.portal_breadcrumbs" priority="20">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'photo_sessions' or session" t-attf-class="breadcrumb-item #{'active ' if not session else ''}">
+                <a t-if="session" t-attf-href="/my/photo-sessions">Photo Sessions</a>
+                <t t-else="">Photo Sessions</t>
+            </li>
+            <li t-if="session" class="breadcrumb-item active">
+                <t t-esc="session.name"/>
+            </li>
+        </xpath>
+    </template>
+
+    <template id="portal_my_home_photo_sessions" name="Portal My Home : photo sessions link" inherit_id="portal.portal_my_home" priority="20">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Photo Sessions</t>
+                <t t-set="url" t-value="'/my/photo-sessions'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="portal_my_photo_sessions" name="My Photo Sessions">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'photo_sessions'"/>
+            <div class="container">
+                <h3>My Photo Sessions</h3>
+                <t t-if="not sessions">
+                    <p class="text-muted">No sessions yet.</p>
+                </t>
+                <t t-else="">
+                    <div class="row">
+                        <t t-foreach="sessions" t-as="s">
+                            <div class="col-md-4 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5 class="card-title"><t t-esc="s.name"/></h5>
+                                        <p class="card-text">
+                                            Date: <t t-esc="s.session_date"/><br/>
+                                            Status: <span t-field="s.state"/><br/>
+                                            Photos: <t t-esc="len(s.image_ids)"/>
+                                        </p>
+                                        <a t-attf-href="/my/photo-sessions/#{s.id}" class="btn btn-primary">View Gallery</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+    <template id="portal_photo_session_gallery" name="Photo Session Gallery">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'photo_sessions'"/>
+            <div class="container">
+                <h3><t t-esc="session.name"/></h3>
+                <p>
+                    Date: <t t-esc="session.session_date"/><br/>
+                    Status: <span t-field="session.state"/>
+                </p>
+
+                <t t-if="session.state == 'uploaded'">
+                    <div class="alert alert-info">
+                        Your photographer is still preparing this session. Photo selection isn't open yet.
+                    </div>
+                </t>
+                <t t-if="session.state == 'fulfilled'">
+                    <div class="alert alert-success">
+                        This session is complete — your prints/photobook have been fulfilled. Thank you!
+                    </div>
+                </t>
+                <t t-if="session.state == 'submitted'">
+                    <div class="alert alert-success">
+                        Your selection has been submitted and is now locked. Contact your photographer for any changes.
+                    </div>
+                </t>
+                <t t-if="session.state == 'confirmed'">
+                    <div class="alert alert-success">
+                        Your selection has been submitted and your order is confirmed. Contact your photographer for any changes.
+                    </div>
+                </t>
+
+                <t t-if="not session.image_ids">
+                    <p class="text-muted">No photos uploaded yet.</p>
+                </t>
+                <t t-else="">
+                    <form t-if="session.state == 'under_review'" action="/my/photo-sessions/submit" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="session_id" t-att-value="session.id"/>
+
+                        <div class="row">
+                            <t t-foreach="session.image_ids" t-as="img">
+                                <div class="col-md-3 mb-3">
+                                    <div class="card">
+                                        <img t-attf-src="/web/image/photo.image/#{img.id}/image" class="card-img-top" alt="photo"/>
+                                        <div class="card-body">
+                                            <p class="card-text"><t t-esc="img.name"/></p>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox"
+                                                       t-attf-name="print_#{img.id}"
+                                                       t-att-checked="img.marked_for_print"/>
+                                                <label class="form-check-label">Print</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox"
+                                                       t-attf-name="photobook_#{img.id}"
+                                                       t-att-checked="img.marked_for_photobook"/>
+                                                <label class="form-check-label">Photobook</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Submit Selection</button>
+                    </form>
+
+                    <t t-else="">
+                        <div class="row">
+                            <t t-foreach="session.image_ids" t-as="img">
+                                <div class="col-md-3 mb-3">
+                                    <div class="card">
+                                        <img t-attf-src="/web/image/photo.image/#{img.id}/image" class="card-img-top" alt="photo"/>
+                                        <div class="card-body">
+                                            <p class="card-text"><t t-esc="img.name"/></p>
+                                            <p class="mb-0">
+                                                <t t-if="img.marked_for_print">✔ Print &#160;</t>
+                                                <t t-if="img.marked_for_photobook">✔ Photobook</t>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                </t>
+            </div>
+        </t>
+    </template>
+
+</odoo>
